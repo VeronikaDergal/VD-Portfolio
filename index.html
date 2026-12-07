@@ -136,6 +136,11 @@
     ::selection { background: #e0f2fe; color: #0369a1; }
 
     .glass { background: rgba(255,255,255,0.5); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.65); }
+    .pj-dot { background:#ffffff; } html.dark .pj-dot { background:#262524; }
+    .pj-pulse { width:7px; height:7px; border-radius:50%; background:#0284c7; flex-shrink:0; animation: pjPulse 1.8s ease-out infinite; }
+    @keyframes pjPulse { 0% { box-shadow:0 0 0 0 rgba(2,132,199,0.45); } 100% { box-shadow:0 0 0 7px rgba(2,132,199,0); } }
+    .pj-flash { animation: pjFlash 1.6s ease 0.5s; }
+    @keyframes pjFlash { 0%,100% { box-shadow:0 2px 16px rgba(0,0,0,0.07); } 30% { box-shadow:0 0 0 3px rgba(125,211,252,0.9), 0 2px 16px rgba(0,0,0,0.07); } }
     .blob-bg { filter: blur(80px); pointer-events: none; }
     /* ───────────── Dark mode ("Lights off") ─────────────
        One override layer keyed on html.dark. Light mode is untouched. */
@@ -1437,6 +1442,98 @@ function useInView(threshold = 0.3) {
   return [ref, visible];
 }
 
+/* ─── Projector course card (below the time donut) ─── */
+const PJ_STOPS = [
+  { t:'Discover', d:'In-depth interviews, insight clustering, personas and CJM, competitor analysis' },
+  { t:'Define',   d:'Value proposition, JTBD and job stories, hypotheses prioritised with RICE' },
+  { t:'Measure',  d:'AARRR and HEART metrics, funnel drop-off, event tracking in GA4 and Amplitude' },
+  { t:'Validate', d:'A/B tests, pricing, unit economics: CAC, LTV, payback' },
+  { t:'Plan',     d:'Backlog, OKRs, goal-based roadmap, Figma prototype, go-to-market' },
+  { t:'Pitch',    d:'Final defence to the client: problem, research, solution, analytics, roadmap' },
+];
+/* blue (#0369a1) to amber (#d97706), like the footer line */
+const PJ_COL = PJ_STOPS.map((_, i) => {
+  const k = i / (PJ_STOPS.length - 1), a = [3,105,161], b = [217,119,6];
+  return 'rgb(' + a.map((v, j) => Math.round(v + (b[j] - v) * k)).join(',') + ')';
+});
+const PjB = ({children}) => <span style={{fontWeight:700, color:'#292524'}}>{children}</span>;
+const PjEyebrow = ({children}) => <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-secondary mb-2">{children}</p>;
+
+function PjMore() {
+  const go = e => {
+    e.preventDefault(); e.stopPropagation();
+    const el = document.getElementById('projector');
+    el.scrollIntoView({behavior:'smooth', block:'start'});
+    el.classList.remove('pj-flash'); void el.offsetWidth; el.classList.add('pj-flash');
+  };
+  return (
+    <a href="#projector" onClick={go}
+      className="inline-flex items-center gap-1 ml-1 text-primary font-bold text-[13.5px] whitespace-nowrap hover:opacity-70 transition-opacity">
+      See the course
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </a>
+  );
+}
+
+
+function PjStatus() {
+  return (
+    <span className="inline-flex items-center gap-2 text-[12.5px] font-bold px-3 py-1 rounded-full"
+      style={{background:'rgba(3,105,161,0.07)', color:'#0369a1', border:'1px solid rgba(3,105,161,0.14)'}}>
+      <span className="pj-pulse" /> In progress · Nov 2026 – Apr 2027
+    </span>
+  );
+}
+
+const PJ_INTRO = <>A four-month, project-based programme. I work in a product team on a <PjB>live brief from a B2C education business</PjB>, with its <PjB>real business metrics</PjB> and <PjB>in-depth interviews with its customers</PjB>.</>;
+const PJ_BRIEF = <>Lead-to-sale conversion fell from <span className="whitespace-nowrap">20–30%</span> over the summer to 12% in October, and the refusal reasons the sales team records don't explain why. The buyer and the end user are different people. I'll run <PjB>15–20 in-depth interviews</PjB> to find what really drives the decision, map the <PjB>customer journey</PjB> from first contact to renewal, and turn the insights into <PjB>prioritised hypotheses</PjB> for product and marketing. I'll present the recommendation to the client in a <PjB>final pitch</PjB>.</>;
+const PJ_TAKE = <>Hands-on practice across the full product cycle: discovery interviews, customer journey mapping, funnel and unit-economics analysis, experiment design, and a recommendation the client will use to plan its 2027 offers.</>;
+
+/* Narrative card with a path of course stages that draws itself */
+function ProjectorCard() {
+  const ref = useReveal();
+  const [pathRef, on] = useInView(0.35);
+  return (
+    <div id="projector" ref={ref} className="reveal glass rounded-[2rem] p-7 sm:p-9"
+      style={{boxShadow:'0 2px 16px rgba(0,0,0,0.07)', scrollMarginTop:90}}>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-secondary">What I'm studying</span>
+        <PjStatus />
+      </div>
+      <h3 className="font-headline text-2xl sm:text-[32px] font-extrabold text-[#292524] leading-tight">Product Management course</h3>
+      <p className="text-[14px] font-semibold text-[#57534e]/85 mt-1">at Projector Institute</p>
+      <p className="text-[17px] text-[#57534e] leading-relaxed font-medium mt-4 max-w-3xl">{PJ_INTRO}</p>
+
+      <div ref={pathRef} className="relative mt-9 mb-9">
+        <div className="hidden md:block absolute top-[13px] h-[3px] rounded-full" style={{left:'8.33%', right:'8.33%', background:'rgba(41,37,36,0.07)'}} />
+        <div className="hidden md:block absolute top-[13px] h-[3px] rounded-full"
+          style={{left:'8.33%', right:'8.33%', background:'linear-gradient(90deg,#0369a1,#d97706)', transformOrigin:'left',
+            transform:`scaleX(${on ? 1 : 0})`, transition:'transform 1.6s cubic-bezier(0.22,1,0.36,1)'}} />
+        <ol className="grid md:grid-cols-6 gap-4 md:gap-3 relative">
+          {PJ_STOPS.map((st, i) => (
+            <li key={st.t} className="flex md:flex-col md:items-center md:text-center gap-3"
+              style={{opacity:on ? 1 : 0, transform:on ? 'none' : 'translateY(8px)',
+                transition:`opacity .5s ease ${0.2 + i * 0.22}s, transform .5s ease ${0.2 + i * 0.22}s`}}>
+              <span className="flex-shrink-0 grid place-items-center font-headline font-extrabold text-[12px] pj-dot"
+                style={{width:28, height:28, borderRadius:'50%', border:`2.5px solid ${PJ_COL[i]}`, color:PJ_COL[i]}}>{i + 1}</span>
+              <span>
+                <span className="block font-headline font-extrabold text-[15px] text-[#292524]">{st.t}</span>
+                <span className="block text-[13px] text-[#57534e] leading-snug mt-0.5">{st.d}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="grid md:grid-cols-[3fr_2fr] gap-6 md:gap-10 pt-7 border-t border-[#292524]/6">
+        <div><PjEyebrow>The brief</PjEyebrow><p className="text-[15px] text-[#57534e] leading-relaxed font-medium">{PJ_BRIEF}</p></div>
+        <div><PjEyebrow>What I'll take away</PjEyebrow><p className="text-[15px] text-[#57534e] leading-relaxed font-medium">{PJ_TAKE}</p></div>
+      </div>
+
+    </div>
+  );
+}
+
 /* ─── Now ─── */
 function Now() {
   const ref      = useReveal();
@@ -1455,10 +1552,10 @@ function Now() {
   const timeSlices = [
     { pct:30, tag:'Researching',     fill:'#0369a1', ink:'#ffffff', deep:'#0369a1',
       text:<><B>Researching</B> companies and products I'd want to work on</> },
-    { pct:25, tag:'Experimenting',   fill:'#d97706', ink:'#431407', deep:'#b45309',
+    { pct:25, tag:'PM craft',        fill:'#7dd3fc', ink:'#0c4a6e', deep:'#0284c7',
+      text:<>Honing my <B>PM craft</B> at Projector Institute: a four-month, project-based programme built around a live client brief <PjMore/></> },
+    { pct:20, tag:'Experimenting',   fill:'#d97706', ink:'#431407', deep:'#b45309',
       text:<><B>Experimenting with AI</B> and battle-testing what it can do on things I build for my own life. This site is one of them, built with Claude Code</> },
-    { pct:20, tag:'Staying curious', fill:'#7dd3fc', ink:'#0c4a6e', deep:'#0284c7',
-      text:<><B>Staying curious and always learning</B>: the Agentic AI course at <L href="https://www.deeplearning.ai/courses/agentic-ai/">DeepLearning.AI</L>, and SQL with <L href="https://www.datawithbaraa.com/">Data With Baraa</L></> },
     { pct:15, tag:'Yoga & HIIT',     fill:'#57534e', ink:'#ffffff', deep:'#57534e',
       text:<>Practicing <B>Ashtanga yoga</B> and pushing limits with <B>HIIT</B></> },
     { pct:10, tag:'Parks & trails',          fill:'#d6d3d1', ink:'#44403c', deep:'#78716c',
@@ -1497,7 +1594,7 @@ function Now() {
           <h2 className="font-headline text-3xl sm:text-5xl font-extrabold text-[#292524]">What I'm working on<br/>right now.</h2>
           <p className="text-[13px] font-semibold text-[#57534e]/85 mt-4 flex items-center gap-2">
             <span style={{width:7, height:7, borderRadius:'50%', background:'#d97706', boxShadow:'0 0 0 3px rgba(217,119,6,0.17)', display:'inline-block', flexShrink:0}} />
-            Updated November 2026
+            Updated December 2026
           </p>
         </div>
 
@@ -1573,14 +1670,12 @@ function Now() {
           </div>
         </div>
 
+        {/* Projector course — the 25% slice, in detail */}
+        <div className="mt-6"><ProjectorCard /></div>
+
         {/* Open to — closes the section and hands over to Contact */}
-        <div ref={openRef} className="reveal glass rounded-[2rem] px-6 sm:px-7 py-6 mt-6 flex gap-4 items-start"
+        <div ref={openRef} className="reveal glass rounded-[2rem] p-7 sm:p-9 mt-6"
           style={{border:'1px solid rgba(41,37,36,0.07)', boxShadow:'0 2px 16px rgba(0,0,0,0.07)'}}>
-          <span className="flex-shrink-0 mt-0.5" style={{color:'#d97706'}}>
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
-            </svg>
-          </span>
           <div className="min-w-0">
             <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-secondary mb-1">Open to</p>
             <p className="text-[17px] text-[#57534e] leading-relaxed font-medium">
