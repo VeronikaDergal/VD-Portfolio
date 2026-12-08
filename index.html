@@ -1449,7 +1449,7 @@ const PJ_STOPS = [
   { t:'Measure',  d:'AARRR and HEART metrics, funnel drop-off, event tracking in GA4 and Amplitude' },
   { t:'Validate', d:'A/B tests, pricing, unit economics: CAC, LTV, payback' },
   { t:'Plan',     d:'Backlog, OKRs, goal-based roadmap, Figma prototype, go-to-market' },
-  { t:'Pitch',    d:'Final defence to the client: problem, research, solution, analytics, roadmap' },
+  { t:'Pitch',    d:'Final presentation to the client: problem, research, solution, analytics, roadmap' },
 ];
 /* blue (#0369a1) to amber (#d97706), like the footer line */
 const PJ_COL = PJ_STOPS.map((_, i) => {
@@ -1486,8 +1486,7 @@ function PjStatus() {
 }
 
 const PJ_INTRO = <>A four-month, project-based programme. I work in a product team on a <PjB>live brief from a B2C education business</PjB>, with its <PjB>real business metrics</PjB> and <PjB>in-depth interviews with its customers</PjB>.</>;
-const PJ_BRIEF = <>Lead-to-sale conversion fell from <span className="whitespace-nowrap">20–30%</span> over the summer to 12% in October, and the refusal reasons the sales team records don't explain why. The buyer and the end user are different people. I'll run <PjB>15–20 in-depth interviews</PjB> to find what really drives the decision, map the <PjB>customer journey</PjB> from first contact to renewal, and turn the insights into <PjB>prioritised hypotheses</PjB> for product and marketing. I'll present the recommendation to the client in a <PjB>final pitch</PjB>.</>;
-const PJ_TAKE = <>Hands-on practice across the full product cycle: discovery interviews, customer journey mapping, funnel and unit-economics analysis, experiment design, and a recommendation the client will use to plan its 2027 offers.</>;
+const PJ_BRIEF = <>Lead-to-sale conversion fell from <span className="whitespace-nowrap">20–30%</span> over the summer to 12% in October, and the refusal reasons the sales team records don't explain why. The buyer and the end user are different people. I'll run <PjB>15–20 in-depth interviews</PjB> to find what really drives the decision, map the <PjB>customer journey</PjB> from first contact to renewal, and turn the insights into <PjB>prioritised hypotheses</PjB> for product and marketing. I'll present the recommendation to the client in a <PjB>final pitch</PjB>, as input to their 2027 planning.</>;
 
 /* Narrative card with a path of course stages that draws itself */
 function ProjectorCard() {
@@ -1525,9 +1524,8 @@ function ProjectorCard() {
         </ol>
       </div>
 
-      <div className="grid md:grid-cols-[3fr_2fr] gap-6 md:gap-10 pt-7 border-t border-[#292524]/6">
-        <div><PjEyebrow>The brief</PjEyebrow><p className="text-[15px] text-[#57534e] leading-relaxed font-medium">{PJ_BRIEF}</p></div>
-        <div><PjEyebrow>What I'll take away</PjEyebrow><p className="text-[15px] text-[#57534e] leading-relaxed font-medium">{PJ_TAKE}</p></div>
+      <div className="pt-7 border-t border-[#292524]/6">
+        <div><PjEyebrow>Client brief</PjEyebrow><p className="text-[15px] text-[#57534e] leading-relaxed font-medium max-w-3xl">{PJ_BRIEF}</p></div>
       </div>
 
     </div>
